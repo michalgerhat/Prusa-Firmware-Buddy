@@ -3,6 +3,7 @@
 #include "../PrusaGcodeSuite.hpp"
 #include "../../../lib/Marlin/Marlin/src/gcode/gcode.h"
 #include "M70X.hpp"
+#include "../../../lib/Marlin/Marlin/src/feature/pause.h"
 #include <utils/variant_utils.hpp>
 #include <raii/scope_guard.hpp>
 #include <filament_to_load.hpp>
@@ -97,7 +98,6 @@ void PrusaGcodeSuite::M1700() {
  * Default values are used for omitted arguments.
  */
 void PrusaGcodeSuite::M1701() {
-    constexpr auto fast_load_length = FILAMENT_CHANGE_FAST_LOAD_LENGTH;
     constexpr auto z_min_pos = Z_AXIS_LOAD_POS;
 
     ScopeGuard autoload_clr = [&] {
@@ -149,7 +149,6 @@ void PrusaGcodeSuite::M1701() {
     if constexpr (option::has_bowden) {
         config_store().set_filament_type(*virtual_tool, FilamentType::none);
         M701_load(M701LoadArgs {
-            .fast_load_length = fast_load_length,
             .z_min_pos = z_min_pos,
             .op_preheat = RetAndCool_t::Return,
             .virtual_tool = *virtual_tool,
@@ -169,7 +168,7 @@ void PrusaGcodeSuite::M1701() {
 
     pause::Settings settings;
     settings.SetExtruder(*virtual_tool);
-    settings.SetFastLoadLength(fast_load_length);
+    settings.SetFastLoadLength(fc_settings[*virtual_tool].load_length);
     settings.SetRetractLength(0.f);
     float e_pos_to_restore = current_position.e;
     mapi::ParkingPosition pos = mapi::get_parking_position(mapi::ParkPosition::load);

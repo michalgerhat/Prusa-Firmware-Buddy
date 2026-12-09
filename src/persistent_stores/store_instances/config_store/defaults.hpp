@@ -20,6 +20,7 @@
 #include "constants.hpp"
 
 #include <option/has_crash_detection.h>
+#include <option/has_bowden.h>
 #include <option/has_hotend_type_support.h>
 #if HAS_HOTEND_TYPE_SUPPORT()
     #include <hotend_type.hpp>
@@ -232,6 +233,10 @@ namespace defaults {
         0
 #endif
     };
+
+#if HAS_BOWDEN()
+    inline constexpr float bowden_length_mm { FILAMENT_CHANGE_FAST_LOAD_LENGTH };
+#endif
 
     inline constexpr int16_t homing_sens_x { stallguard_sensitivity_unset };
     inline constexpr int16_t homing_sens_y { stallguard_sensitivity_unset };
