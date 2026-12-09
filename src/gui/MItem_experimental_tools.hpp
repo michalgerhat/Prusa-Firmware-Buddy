@@ -5,10 +5,14 @@
 #include <guiconfig/guiconfig.h>
 
 #include <option/has_extra_experimental_settings.h>
+#include <option/has_bowden.h>
 
 enum class ClickCommand : intptr_t {
     Return,
     Reset_Z,
+#if HAS_BOWDEN()
+    Reset_bowden,
+#endif
     Reset_steps,
     Reset_directions,
 #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
@@ -43,6 +47,22 @@ public:
 protected:
     virtual void click(IWindowMenu &window_menu) override;
 };
+
+#if HAS_BOWDEN()
+class MI_BOWDEN_LENGTH : public WiSpin {
+public:
+    MI_BOWDEN_LENGTH();
+    void Store();
+};
+
+class MI_RESET_BOWDEN_LENGTH : public IWindowMenuItem {
+public:
+    MI_RESET_BOWDEN_LENGTH();
+
+protected:
+    virtual void click(IWindowMenu &window_menu) override;
+};
+#endif
 
 #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
 class MI_DIRECTION_X;

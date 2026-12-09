@@ -2,6 +2,7 @@
 #pragma once
 
 #include <option/has_extra_experimental_settings.h>
+#include <option/has_bowden.h>
 
 #include <screen_menu.hpp>
 #include <MItem_menus.hpp>
@@ -19,6 +20,10 @@ using ScreenMenuExperimentalSettings__ = ScreenMenu<GuiDefaults::MenuFooter,
 #endif
     MI_Z_AXIS_LEN,
     MI_RESET_Z_AXIS_LEN,
+#if HAS_BOWDEN()
+    MI_BOWDEN_LENGTH,
+    MI_RESET_BOWDEN_LENGTH,
+#endif
 #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
     MI_STEPS_PER_UNIT_X,
     MI_STEPS_PER_UNIT_Y,

@@ -22,6 +22,25 @@ extern "C" float get_z_max_pos_mm() {
     return ret;
 }
 
+#if HAS_BOWDEN()
+namespace {
+bool bowden_length_valid(float length) {
+    return length >= BOWDEN_MIN_LEN_LIMIT && length <= BOWDEN_MAX_LEN_LIMIT;
+}
+} // namespace
+
+extern "C" float get_bowden_length_mm() {
+    const float ret = config_store().bowden_length_mm.get();
+    return bowden_length_valid(ret) ? ret : config_store().bowden_length_mm.default_val;
+}
+
+extern "C" void set_bowden_length_mm(float length) {
+    if (bowden_length_valid(length)) {
+        config_store().bowden_length_mm.set(length);
+    }
+}
+#endif
+
 extern "C" uint16_t get_z_max_pos_mm_rounded() {
     return static_cast<uint16_t>(std::lround(get_z_max_pos_mm()));
 }

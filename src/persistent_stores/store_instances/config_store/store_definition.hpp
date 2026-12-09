@@ -30,6 +30,7 @@
 #include <utils/meta/meta_utils.hpp>
 #include <tool_index.hpp>
 #include <option/has_loadcell.h>
+#include <option/has_bowden.h>
 #include <option/has_sheet_profiles.h>
 #include <option/has_adc_side_fsensor.h>
 #include <option/has_input_shaper_calibration.h>
@@ -787,6 +788,10 @@ struct CurrentStore
 #endif
 
     StoreItem<float, defaults::axis_z_max_pos_mm, ItemFlag::hw_config | ItemFlag::common_misconfigurations, journal::hash("Axis Z Max Pos MM")> axis_z_max_pos_mm;
+
+#if HAS_BOWDEN()
+    StoreItem<float, defaults::bowden_length_mm, ItemFlag::hw_config | ItemFlag::common_misconfigurations, journal::hash("Bowden Length MM")> bowden_length_mm;
+#endif
 
 #if HAS_HOTEND_TYPE_SUPPORT()
     // Nozzle Sock has is here for backwards compatibility (should be binary compatible)

@@ -43,6 +43,8 @@
 #include "configuration_store.h"
 
 #include <option/has_pause.h>
+#include <option/has_bowden.h>
+#include <algorithm>
 #include <option/has_planner.h>
 #if HAS_PLANNER()
   #include "endstops.h"
@@ -365,9 +367,17 @@ void MarlinSettings::reset() {
   //
 
   #if HAS_PAUSE()
+    #if HAS_BOWDEN()
+      const float bowden_length = get_bowden_length_mm();
+      const float load_length = std::min<float>(bowden_length, EXTRUDE_MAXLENGTH);
+      const float unload_length = std::min<float>(bowden_length + (FILAMENT_CHANGE_UNLOAD_LENGTH - FILAMENT_CHANGE_FAST_LOAD_LENGTH), EXTRUDE_MAXLENGTH);
+    #else
+      constexpr float load_length = FILAMENT_CHANGE_FAST_LOAD_LENGTH;
+      constexpr float unload_length = FILAMENT_CHANGE_UNLOAD_LENGTH;
+    #endif
     for (uint8_t e = 0; e < EXTRUDERS; e++) {
-      fc_settings[e].unload_length = FILAMENT_CHANGE_UNLOAD_LENGTH;
-      fc_settings[e].load_length = FILAMENT_CHANGE_FAST_LOAD_LENGTH;
+      fc_settings[e].unload_length = unload_length;
+      fc_settings[e].load_length = load_length;
     }
   #endif
 

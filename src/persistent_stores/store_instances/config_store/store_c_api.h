@@ -8,6 +8,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <option/has_extra_experimental_settings.h>
+#include <option/has_bowden.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -17,6 +18,9 @@ extern "C" {
  * @brief function set to read value from eeprom
  */
 float get_z_max_pos_mm();
+#if HAS_BOWDEN()
+float get_bowden_length_mm();
+#endif
 float get_steps_per_unit_x();
 float get_steps_per_unit_y();
 float get_steps_per_unit_z();
@@ -57,6 +61,9 @@ uint16_t get_z_max_pos_mm_rounded();
  * @brief function set to store value to eeprom
  */
 void set_z_max_pos_mm(float max_pos);
+#if HAS_BOWDEN()
+void set_bowden_length_mm(float length);
+#endif
 
 // wrong motor direction != Prusa default
 

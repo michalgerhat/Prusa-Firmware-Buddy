@@ -608,6 +608,8 @@
     #define FILAMENT_CHANGE_FAST_LOAD_LENGTH 320 // (mm) Load length of filament, from extruder gear to nozzle.
 //   For Bowden, the full length of the tube and nozzle.
 //   For direct drive, the full length of the nozzle.
+    #define BOWDEN_MIN_LEN_LIMIT 0
+    #define BOWDEN_MAX_LEN_LIMIT 900
 
     #define ADVANCED_PAUSE_PURGE_LENGTH 50 // (mm) Length to extrude after loading.
 #endif

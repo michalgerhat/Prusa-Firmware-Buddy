@@ -45,6 +45,32 @@ void MI_RESET_Z_AXIS_LEN::click([[maybe_unused]] IWindowMenu &window_menu) {
     Screens::Access()->Get()->WindowEvent(nullptr, GUI_event_t::CHILD_CLICK, (void *)ClickCommand::Reset_Z);
 }
 
+#if HAS_BOWDEN()
+/*****************************************************************************/
+// MI_BOWDEN_LENGTH
+static constexpr NumericInputConfig bowden_length_spin_config {
+    .min_value = BOWDEN_MIN_LEN_LIMIT,
+    .max_value = BOWDEN_MAX_LEN_LIMIT,
+    .unit = Unit::millimeter,
+};
+
+MI_BOWDEN_LENGTH::MI_BOWDEN_LENGTH()
+    : WiSpin(get_bowden_length_mm(), bowden_length_spin_config, _("Bowden length")) {}
+
+void MI_BOWDEN_LENGTH::Store() {
+    set_bowden_length_mm(value());
+}
+
+/*****************************************************************************/
+// MI_RESET_BOWDEN_LENGTH
+MI_RESET_BOWDEN_LENGTH::MI_RESET_BOWDEN_LENGTH()
+    : IWindowMenuItem(_("Reset bowden length")) {}
+
+void MI_RESET_BOWDEN_LENGTH::click([[maybe_unused]] IWindowMenu &window_menu) {
+    Screens::Access()->Get()->WindowEvent(nullptr, GUI_event_t::CHILD_CLICK, (void *)ClickCommand::Reset_bowden);
+}
+#endif
+
 namespace {
 
 constexpr NumericInputConfig steps_per_unit_xy_spin_config {

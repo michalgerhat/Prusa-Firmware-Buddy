@@ -3,6 +3,7 @@
 #include "../PrusaGcodeSuite.hpp"
 #include "../../../lib/Marlin/Marlin/src/gcode/gcode.h"
 #include "M70X.hpp"
+#include "../../../lib/Marlin/Marlin/src/feature/pause.h"
 #include <utils/variant_utils.hpp>
 #include <raii/scope_guard.hpp>
 #include <filament_to_load.hpp>
@@ -96,7 +97,6 @@ void PrusaGcodeSuite::M1700() {
  * Default values are used for omitted arguments.
  */
 void PrusaGcodeSuite::M1701() {
-    constexpr auto fast_load_length = FILAMENT_CHANGE_FAST_LOAD_LENGTH;
     constexpr auto z_min_pos = Z_AXIS_LOAD_POS;
 
     // FIXME:
@@ -117,6 +117,8 @@ void PrusaGcodeSuite::M1701() {
         return;
     }
 
+    const float fast_load_length = fc_settings[*virtual_tool].load_length;
+
 #if HAS_ANFC()
     buddy::openprinttag::ToolTag::UIDHashOptional tool_tag_hash;
     const auto ephemeral_tag = buddy::openprinttag::ToolTag::for_tool_ephemeral(*virtual_tool);
@@ -136,7 +138,8 @@ void PrusaGcodeSuite::M1701() {
     if constexpr (option::has_bowden) {
         config_store().set_filament_type(*virtual_tool, FilamentType::none);
         M701_load(M701LoadArgs {
-            .fast_load_length = fast_load_length,
+            // M701 treats an explicit zero length as purge only
+            .fast_load_length = fast_load_length > 0 ? std::optional<float>(fast_load_length) : std::nullopt,
             .z_min_pos = z_min_pos,
             .op_preheat = RetAndCool_t::Return,
             .virtual_tool = *virtual_tool,
