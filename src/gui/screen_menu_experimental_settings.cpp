@@ -12,6 +12,10 @@ void ScreenMenuExperimentalSettings::clicked_return() {
     case Response::Yes:
         Item<MI_Z_AXIS_LEN>().Store();
 
+#if HAS_BOWDEN()
+        Item<MI_BOWDEN_LENGTH>().Store();
+#endif
+
 #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
         Item<MI_STEPS_PER_UNIT_X>().Store(Item<MI_DIRECTION_X>());
         Item<MI_STEPS_PER_UNIT_Y>().Store(Item<MI_DIRECTION_Y>());
@@ -65,6 +69,13 @@ void ScreenMenuExperimentalSettings::windowEvent(window_t *sender, GUI_event_t e
         Item<MI_Z_AXIS_LEN>().set_value(DEFAULT_Z_MAX_POS);
         Invalidate();
         break;
+
+#if HAS_BOWDEN()
+    case ClickCommand::Reset_bowden:
+        Item<MI_BOWDEN_LENGTH>().set_value(config_store().bowden_length_mm.default_val);
+        Invalidate();
+        break;
+#endif
 
     case ClickCommand::Reset_steps:
 #if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
