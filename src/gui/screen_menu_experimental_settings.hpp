@@ -3,6 +3,7 @@
 
 #include <option/has_extra_experimental_settings.h>
 #include <option/has_bowden.h>
+#include <option/has_dwarf.h>
 
 #include <screen_menu.hpp>
 #include <MItem_menus.hpp>
@@ -42,7 +43,11 @@ using ScreenMenuExperimentalSettings__ = ScreenMenu<GuiDefaults::MenuFooter,
     MI_CURRENT_X,
     MI_CURRENT_Y,
     MI_CURRENT_Z,
+#endif
+#if !HAS_DWARF()
     MI_CURRENT_E,
+#endif
+#if HAS_EXTRA_EXPERIMENTAL_SETTINGS() || !HAS_DWARF()
     MI_RESET_CURRENTS,
 #endif
     MI_SERIAL_PRINTING_SCREEN_ENABLE

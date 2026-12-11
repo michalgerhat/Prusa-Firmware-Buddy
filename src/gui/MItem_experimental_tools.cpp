@@ -249,17 +249,30 @@ void MI_CURRENT_Z::Store() {
     set_rms_current_ma_z(static_cast<uint16_t>(value()));
 }
 
+#endif
+
+#if !HAS_DWARF()
 /*****************************************************************************/
 // MI_CURRENT_E
+// An extruder swapped for a stronger one may want more than the stock motors, up to the
+// driver's full scale: 325 mV across the sense resistor plus 20 mOhm of internal resistance.
+static constexpr NumericInputConfig rms_current_e_spin_config = {
+    .min_value = 0,
+    .max_value = static_cast<int>(325.f / (E0_RSENSE + 0.02f) / 1.41421f),
+    .special_value = 0,
+    .special_value_str = N_("Default"),
+    .unit = Unit::milliamper,
+};
+
 MI_CURRENT_E::MI_CURRENT_E()
-    : WiSpin(config_store().axis_rms_current_ma_E0_.get(), rms_current_spin_config, _("Extruder current")) {}
+    : WiSpin(config_store().axis_rms_current_ma_E0_.get(), rms_current_e_spin_config, _("Extruder current")) {}
 
 void MI_CURRENT_E::Store() {
     set_rms_current_ma_e(static_cast<uint16_t>(value()));
 }
 #endif
 
-#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
+#if HAS_EXTRA_EXPERIMENTAL_SETTINGS() || !HAS_DWARF()
 /*****************************************************************************/
 // MI_RESET_CURRENTS
 MI_RESET_CURRENTS::MI_RESET_CURRENTS()
