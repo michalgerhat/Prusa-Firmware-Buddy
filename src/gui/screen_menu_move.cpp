@@ -206,7 +206,10 @@ void ScreenMenuMove::plan_moves() {
     if (PhysicalToolIndex::currently_selected_opt().has_value()) {
         // The user enters millimeters of filament; the default steps/mm feed less than commanded, compensate here.
         // Only here - G-codes and firmware moves stay uncompensated for compatibility with existing G-codes.
-        const float e_gcode = target_pos.e * CALIBRATED_AXIS_STEPS_PER_UNIT_E0 / get_steps_per_unit_e();
+        // Custom steps/mm mean a custom extruder calibrated by the user, which needs no compensation.
+        const float steps_per_unit_e = get_steps_per_unit_e();
+        const bool default_steps = steps_per_unit_e == DEFAULT_AXIS_STEPS_PER_UNIT_E0;
+        const float e_gcode = default_steps ? target_pos.e * CALIBRATED_AXIS_STEPS_PER_UNIT_E0 / steps_per_unit_e : target_pos.e;
         gcode.append_printf(" E%f", (double)e_gcode);
     }
     if (marlin_client::gcode_try(gcode.str()) != marlin_client::GcodeTryResult::Submitted) {
