@@ -42,9 +42,9 @@ using ScreenMenuExperimentalSettings__ = ScreenMenu<GuiDefaults::MenuFooter,
     MI_CURRENT_X,
     MI_CURRENT_Y,
     MI_CURRENT_Z,
+#endif
     MI_CURRENT_E,
     MI_RESET_CURRENTS,
-#endif
     MI_SERIAL_PRINTING_SCREEN_ENABLE
 #if HAS_ILI9488_DISPLAY()
     ,

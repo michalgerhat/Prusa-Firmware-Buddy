@@ -15,9 +15,7 @@ enum class ClickCommand : intptr_t {
 #endif
     Reset_steps,
     Reset_directions,
-#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
     Reset_currents,
-#endif
 };
 
 #if PRINTER_IS_PRUSA_MK3_5()
@@ -158,6 +156,7 @@ public:
     MI_CURRENT_Z();
     void Store();
 };
+#endif
 
 class MI_CURRENT_E : public WiSpin {
 public:
@@ -172,7 +171,6 @@ public:
 protected:
     virtual void click(IWindowMenu &window_menu) override;
 };
-#endif
 
 class MI_SAVE_AND_RETURN : public IWindowMenuItem {
 public:

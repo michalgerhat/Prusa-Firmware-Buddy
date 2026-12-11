@@ -82,8 +82,8 @@ void set_PRUSA_direction_e();
 void set_rms_current_ma_x(uint16_t current);
 void set_rms_current_ma_y(uint16_t current);
 void set_rms_current_ma_z(uint16_t current);
-void set_rms_current_ma_e(uint16_t current);
 #endif
+void set_rms_current_ma_e(uint16_t current);
 
 #ifdef __cplusplus
 }

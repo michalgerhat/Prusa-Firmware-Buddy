@@ -30,8 +30,8 @@ void ScreenMenuExperimentalSettings::clicked_return() {
         Item<MI_CURRENT_X>().Store();
         Item<MI_CURRENT_Y>().Store();
         Item<MI_CURRENT_Z>().Store();
-        Item<MI_CURRENT_E>().Store();
 #endif
+        Item<MI_CURRENT_E>().Store();
 
 #if HAS_ILI9488_DISPLAY()
         Item<MI_FAST_DRAW_ENABLE>().Store();
@@ -102,15 +102,15 @@ void ScreenMenuExperimentalSettings::windowEvent(window_t *sender, GUI_event_t e
         Invalidate();
         break;
 
-#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
     case ClickCommand::Reset_currents:
-        // 0 is valid for X and Y axis, means to use default values
+        // 0 means to use default values
+#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
         Item<MI_CURRENT_X>().set_value(config_store().axis_rms_current_ma_X_.default_val);
         Item<MI_CURRENT_Y>().set_value(config_store().axis_rms_current_ma_Y_.default_val);
         Item<MI_CURRENT_Z>().set_value(config_store().axis_rms_current_ma_Z_.default_val);
+#endif
         Item<MI_CURRENT_E>().set_value(config_store().axis_rms_current_ma_E0_.default_val);
         Invalidate();
         break;
-#endif
     }
 }
