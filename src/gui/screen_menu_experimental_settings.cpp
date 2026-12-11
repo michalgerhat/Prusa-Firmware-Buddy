@@ -30,6 +30,8 @@ void ScreenMenuExperimentalSettings::clicked_return() {
         Item<MI_CURRENT_X>().Store();
         Item<MI_CURRENT_Y>().Store();
         Item<MI_CURRENT_Z>().Store();
+#endif
+#if !HAS_DWARF()
         Item<MI_CURRENT_E>().Store();
 #endif
 
@@ -102,13 +104,17 @@ void ScreenMenuExperimentalSettings::windowEvent(window_t *sender, GUI_event_t e
         Invalidate();
         break;
 
-#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
+#if HAS_EXTRA_EXPERIMENTAL_SETTINGS() || !HAS_DWARF()
     case ClickCommand::Reset_currents:
-        // 0 is valid for X and Y axis, means to use default values
+        // 0 means to use default values
+#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
         Item<MI_CURRENT_X>().set_value(config_store().axis_rms_current_ma_X_.default_val);
         Item<MI_CURRENT_Y>().set_value(config_store().axis_rms_current_ma_Y_.default_val);
         Item<MI_CURRENT_Z>().set_value(config_store().axis_rms_current_ma_Z_.default_val);
+#endif
+#if !HAS_DWARF()
         Item<MI_CURRENT_E>().set_value(config_store().axis_rms_current_ma_E0_.default_val);
+#endif
         Invalidate();
         break;
 #endif

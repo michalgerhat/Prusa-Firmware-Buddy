@@ -392,7 +392,8 @@ extern "C" uint16_t get_rms_current_ma_z() {
 extern "C" uint16_t get_rms_current_ma_e() {
     uint16_t r = get_default_rms_current_ma_e();
 
-#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
+#if !HAS_DWARF()
+    // Not settable on Dwarf printers, so a value stored by an older build is ignored
     if (auto cs = config_store().axis_rms_current_ma_E0_.get(); cs != 0) {
         r = cs;
     }
@@ -416,7 +417,9 @@ extern "C" void set_rms_current_ma_z(uint16_t current) {
     config_store().axis_rms_current_ma_Z_.set(current);
     log_debug(EEPROM, "%s: current %d ", __PRETTY_FUNCTION__, current);
 }
+#endif
 
+#if !HAS_DWARF()
 extern "C" void set_rms_current_ma_e(uint16_t current) {
     config_store().axis_rms_current_ma_E0_.set(current);
     log_debug(EEPROM, "%s: current %d ", __PRETTY_FUNCTION__, current);

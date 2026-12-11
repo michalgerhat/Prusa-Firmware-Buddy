@@ -6,6 +6,7 @@
 
 #include <option/has_extra_experimental_settings.h>
 #include <option/has_bowden.h>
+#include <option/has_dwarf.h>
 
 enum class ClickCommand : intptr_t {
     Return,
@@ -15,7 +16,7 @@ enum class ClickCommand : intptr_t {
 #endif
     Reset_steps,
     Reset_directions,
-#if HAS_EXTRA_EXPERIMENTAL_SETTINGS()
+#if HAS_EXTRA_EXPERIMENTAL_SETTINGS() || !HAS_DWARF()
     Reset_currents,
 #endif
 };
@@ -158,13 +159,18 @@ public:
     MI_CURRENT_Z();
     void Store();
 };
+#endif
 
+#if !HAS_DWARF()
+// Extruders on Dwarf toolheads run at the Dwarf's build-time current.
 class MI_CURRENT_E : public WiSpin {
 public:
     MI_CURRENT_E();
     void Store();
 };
+#endif
 
+#if HAS_EXTRA_EXPERIMENTAL_SETTINGS() || !HAS_DWARF()
 class MI_RESET_CURRENTS : public IWindowMenuItem {
 public:
     MI_RESET_CURRENTS();
