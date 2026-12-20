@@ -1,3 +1,15 @@
+> [!IMPORTANT]
+> **This is an unofficial fork of [Prusa-Firmware-Buddy](https://github.com/prusa3d/Prusa-Firmware-Buddy).**
+> It is not made or supported by Prusa Research.
+> It is based on the official v9.2.0 release, modified in December 2026.
+>
+> It adds settings for modified Original Prusa MINI/MINI+ printers:
+> a configurable bowden length (including direct drive) and a persistent extruder motor current.
+> Ready-made MINI firmware in every language is on the [Releases](../../releases) page.
+>
+> See [FORK.md](FORK.md) for what changed, how to install it and how to go back to the official firmware.
+> The rest of this file is the original upstream README.
+
 # Buddy
 This repository includes source code and firmware releases for the Original Prusa 3D printers based on the 32-bit ARM microcontrollers.
 
