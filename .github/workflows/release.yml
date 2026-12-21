@@ -1,0 +1,135 @@
+name: Release MINI firmware
+
+# Push a tag like v9.2.0+custom-ext.1 to build every MINI language variant
+# and attach the firmware to a draft release. Run it manually, or change it
+# in a pull request, to build without releasing.
+on:
+  push:
+    tags:
+      - 'v*custom-ext.*'
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      base: ${{ steps.version.outputs.base }}
+      suffix: ${{ steps.version.outputs.suffix }}
+      number: ${{ steps.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: version
+        name: Resolve the version
+        run: |
+          base=$(grep -oE '^[0-9]+\.[0-9]+\.[0-9]+' version.txt)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [[ ! "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)\+custom-ext\.([0-9]+)$ ]]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not look like v<version>+custom-ext.<number>"
+              exit 1
+            fi
+            if [ "${BASH_REMATCH[1]}" != "$base" ]; then
+              echo "::error::Tag version ${BASH_REMATCH[1]} does not match version.txt ($base)"
+              exit 1
+            fi
+            number=${BASH_REMATCH[2]}
+          else
+            number='test'
+          fi
+          {
+            echo "base=$base"
+            echo "number=$number"
+            echo "suffix=+custom-ext.$number"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [mini, mini-en-cs, mini-en-de, mini-en-es, mini-en-fr, mini-en-it, mini-en-ja, mini-en-pl, mini-en-uk]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The build number is the count of parent commits
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install system packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gettext libusb-1.0-0
+
+      - uses: actions/cache@v6
+        with:
+          path: .dependencies
+          key: dependencies-${{ runner.os }}-${{ hashFiles('utils/bootstrap.py') }}
+
+      - name: Build
+        env:
+          SUFFIX: ${{ needs.version.outputs.suffix }}
+        run: >
+          python utils/build.py
+          --preset ${{ matrix.preset }}
+          --build-type release
+          --bootloader yes
+          --version-suffix "$SUFFIX"
+          --version-suffix-short "$SUFFIX"
+
+      # GitHub renames release assets that contain '+'
+      - name: Name the firmware
+        env:
+          BASE: ${{ needs.version.outputs.base }}
+          NUMBER: ${{ needs.version.outputs.number }}
+        run: |
+          mkdir dist
+          cp build/products/${{ matrix.preset }}_release_boot_*.bbf "dist/${{ matrix.preset }}_${BASE}_custom-ext.${NUMBER}.bbf"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.preset }}
+          path: dist/*.bbf
+          retention-days: 7
+
+  release:
+    needs: [version, build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.version.outputs.base }}
+          NUMBER: ${{ needs.version.outputs.number }}
+        run: |
+          cd dist
+          sha256sum ./*.bbf | sed "s| ./| |" > SHA256SUMS
+          cat > ../notes.md <<EOF
+          Unofficial firmware for modified Original Prusa MINI/MINI+ printers, based on the official ${BASE} release. Not made or supported by Prusa Research.
+
+          **These files are not signed by Prusa.** Flashing them requires breaking the appendix on the MINI board, which cannot be undone. See [Flashing custom firmware](https://help.prusa3d.com/article/zoiw36imrs-flashing-custom-firmware).
+
+          Pick the file with your language; each holds English and one other language (\`mini_\` is English only). What the firmware adds, and how to go back to the official firmware, is in [FORK.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/FORK.md).
+          EOF
+          gh release create "$GITHUB_REF_NAME" ./*.bbf SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --draft \
+            --title "Custom extruder ${NUMBER} (based on official ${BASE})" \
+            --notes-file ../notes.md
